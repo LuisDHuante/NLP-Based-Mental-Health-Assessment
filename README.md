@@ -1,6 +1,6 @@
 # Text-Based Mental Health Assessment with NLP
 
-![illu_intro_NLP_blog-18-1](https://user-images.githubusercontent.com/69726163/235321972-509bf1c8-4b27-43d3-9140-281175f7e0f3.png)
+![Illustration of natural language processing](https://user-images.githubusercontent.com/69726163/235321972-509bf1c8-4b27-43d3-9140-281175f7e0f3.png)
 
 **Can language on social media reveal who is at risk of depression or an eating disorder?** This project detects at-risk users from what they write, in English and Spanish, with a classifier that learns only from examples of people who are at risk. It needs no examples of healthy users, a class too varied to describe well. It also shows which part of the model does the work: the words people use, or the meaning a language model captures. This is research code, not a diagnostic tool.
 
@@ -21,7 +21,7 @@ Every user history *d* gets a **mass** from a lexicon of disorder-related terms 
 - strength(*u*, *i*) = mass(*u*) · mass(*i*) / dist(*u*, *i*)², with dist = 1 − cosine similarity
 - *S*<sub>trg</sub>(*u*) = mean strength between a test user *u* and the training positives
 - *S*<sub>ref</sub> = mean strength between pairs of distinct training positives
-- *u* is labelled positive when *S*<sub>trg</sub>(*u*) / *S*<sub>ref</sub> ≥ β (β = 0.5, as in the original paper)
+- *u* is labeled positive when *S*<sub>trg</sub>(*u*) / *S*<sub>ref</sub> ≥ β (β = 0.5, as in the original paper)
 
 The lexicon joins a hand-curated list (KB) with a data-based list (DB): the most frequent words in the first-person sentences of the training positives, after removing common words of the language and known noise (transcribed emojis, platform vocabulary, split contractions). The DB ranking follows equation (10) of the paper, but since words in the reference list of common words are excluded outright, their IDF factor is the same for every candidate and the ranking is effectively by term frequency. Removing the lexicon (constant mass) leaves a semantics-only classifier; removing the semantics (constant distance) leaves a lexicon-only classifier.
 
@@ -69,7 +69,7 @@ AUC with β = 0.5. Spanish AUCs pool the out-of-fold predictions. Brackets: 95 %
 | eRisk Dep2018 | 135 | 0.661 | 0.807 | 0.771 | −0.037 [−0.086, +0.014] |
 | SAD | 2166 | 0.515 | 0.991 | 0.874 | −0.117 [−0.126, −0.109] * |
 
-**Errors (objective 6).** Analysed in MentalRiskES-TCA, MentalRiskES-Dep and Anx2018. The highest-scoring false positives are mostly people close to the topic who write about it in the first person without having the disorder: fitness users (TCA), support-group helpers (Spanish depression) and relatives or caregivers (Anx2018). In Anx2018 the dominant error is the false negative: very long histories, where the length normalization of the mass dilutes the signal.
+**Errors (objective 6).** Analyzed in MentalRiskES-TCA, MentalRiskES-Dep and Anx2018. The highest-scoring false positives are mostly people close to the topic who write about it in the first person without having the disorder: fitness users (TCA), support-group helpers (Spanish depression) and relatives or caregivers (Anx2018). In Anx2018 the dominant error is the false negative: very long histories, where the length normalization of the mass dilutes the signal.
 
 **Comparison with the original paper (objective 1).** The implementation follows the paper's equations. With GloVe and β = 0.5 as in the paper, but our own 94-term lexicon, Anx2018 reaches F1 0.743 against the reported 0.811 (the paper reports the best of a grid of configurations evaluated on the test set). The final BERT pipeline is not a reproduction: BERT sees at most 512 tokens of each history, under 10 % of a typical Anx2018 history. With the same lexicon on Anx2018, BERT gets F1 0.519 against 0.743 for GloVe.
 
@@ -80,7 +80,7 @@ Full per-corpus numbers, including F1 and the trivial baseline, are in `resultad
 ```
 lib/gsc.py                      gSC, lexicon recipes, corpus loaders, embedding cache, evaluation protocol
 notebooks/
-  NB1_lexicones.ipynb           builds or verifies the frozen lexicons (never overwrites them)
+  NB1_lexicones.ipynb           builds or verifies the frozen lexicons (overwrites them only if asked)
   NB2_experimentos.ipynb        objectives 3–6 and the SAD learning curve
   NB3_tablas_tesis.ipynb        thesis tables (CSV + LaTeX rows) from resultados.json
   NB4_mantenimiento.ipynb       checks lexicons and embedding caches; writes replicacion/
@@ -91,7 +91,7 @@ legacy/2023/                    the 2023 prototype this thesis grew from
 
 ## How to reproduce
 
-The notebooks run on Google Colab with Google Drive mounted. Computing the embeddings needs a GPU; once they are cached in `cache/`, the experiments run on CPU.
+The notebooks run on Google Colab with Google Drive mounted. Computing the embeddings from scratch is slow without a GPU; once they are cached in `cache/`, the experiments run on CPU.
 
 Each notebook starts with one configuration cell (`BASE`, the folder of the repository in Drive, plus a flag). After it, every cell can run on its own, and each one is preceded by an explanation of what it does and what it writes.
 
@@ -101,7 +101,7 @@ Each notebook starts with one configuration cell (`BASE`, the folder of the repo
    - **NB1**: every lexicon should report "✓ coincide con el congelado". It never overwrites a frozen lexicon unless `OVERWRITE = True` (the old file is backed up). The Spanish `es_*_final` files are reference only: the experiments rebuild the Spanish DB lexicon inside each fold.
    - **NB2**: with `RECOMPUTE = False` it reuses `resultados.json` and finishes in minutes; with `RECOMPUTE = True` it recomputes everything (about 1.5 h with cached embeddings). The "reproduce" column compares against the final run. The objective-6 cell always recomputes.
    - **NB3**: tables go to `resultados/tablas_tesis/`.
-   - **NB4**: lexicon and cache checks.
+   - **NB4**: lexicon and cache checks, and a `replicacion/` folder with one text file per objective.
 
 Embedding caches (`cache/*.npy`) are not included: they are derived from the data. Cache file names do not include the number of documents, so if the loaded data change, move the affected cache out of `cache/` before running.
 
