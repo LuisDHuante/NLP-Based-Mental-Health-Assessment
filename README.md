@@ -19,7 +19,7 @@ Every user history *d* gets a **mass** from a lexicon of disorder-related terms 
 - *S*<sub>ref</sub> = mean strength between pairs of distinct training positives
 - *u* is labelled positive when *S*<sub>trg</sub>(*u*) / *S*<sub>ref</sub> ≥ β (β = 0.5, as in the original paper)
 
-The lexicon joins a hand-curated list (KB) with terms that are frequent in the training positives and rare in general language (DB). Removing the lexicon (constant mass) leaves a semantics-only classifier; removing the semantics (constant distance) leaves a lexicon-only classifier.
+The lexicon joins a hand-curated list (KB) with a data-based list (DB): the most frequent words in the first-person sentences of the training positives, after removing common words of the language and known noise (transcribed emojis, platform vocabulary, split contractions). The DB ranking follows equation (10) of the paper, but since words in the reference list of common words are excluded outright, their IDF factor is the same for every candidate and the ranking is effectively by term frequency. Removing the lexicon (constant mass) leaves a semantics-only classifier; removing the semantics (constant distance) leaves a lexicon-only classifier.
 
 ## Corpora
 
@@ -74,7 +74,7 @@ Full per-corpus numbers, including F1 and the trivial baseline, are in `resultad
 ## Repository layout
 
 ```
-lib/gsc_lib.py                  gSC, data loaders, lexicon construction, evaluation
+lib/gsc.py                      gSC, lexicon recipes, corpus loaders, embedding cache, evaluation protocol
 notebooks/
   NB1_lexicones.ipynb           builds or verifies the frozen lexicons (never overwrites them)
   NB2_experimentos.ipynb        objectives 3–6 and the SAD learning curve
@@ -89,11 +89,13 @@ legacy/2023/                    the 2023 prototype this thesis grew from
 
 The notebooks run on Google Colab with Google Drive mounted. Computing the embeddings needs a GPU; once they are cached in `cache/`, the experiments run on CPU.
 
-1. Clone this repository into your Drive, for example as `MyDrive/tesis`, and set `BASE` in the setup cell of each notebook if you use another folder.
-2. Put the corpora under `data/` as listed in the `PATHS` cell of `NB2_experimentos.ipynb`.
+Each notebook starts with one configuration cell (`BASE`, the folder of the repository in Drive, plus a flag). After it, every cell can run on its own, and each one is preceded by an explanation of what it does and what it writes.
+
+1. Clone this repository into your Drive, for example as `MyDrive/tesis`, and set `BASE` in the configuration cell if you use another folder.
+2. Put the corpora under `data/` with the file names in `lib/gsc.py` (`erisk_paths`, `MENTALRISK_FILES`, `SAD_FILE`).
 3. Run, in this order:
-   - **NB1**: every lexicon should report "✓ coincide con el congelado". The frozen Spanish `es_*_final` files are reference only (the experiments rebuild the Spanish DB lexicon inside each fold), so a difference there is informative and nothing is overwritten.
-   - **NB2**: with `RECALCULAR = False` it reuses `resultados.json` and finishes in minutes; with `RECALCULAR = True` it recomputes everything (about 1.5 h with cached embeddings). The "reproduce" column compares against the final run. The objective-6 cell always recomputes.
+   - **NB1**: every lexicon should report "✓ coincide con el congelado". It never overwrites a frozen lexicon unless `OVERWRITE = True` (the old file is backed up). The Spanish `es_*_final` files are reference only: the experiments rebuild the Spanish DB lexicon inside each fold.
+   - **NB2**: with `RECOMPUTE = False` it reuses `resultados.json` and finishes in minutes; with `RECOMPUTE = True` it recomputes everything (about 1.5 h with cached embeddings). The "reproduce" column compares against the final run. The objective-6 cell always recomputes.
    - **NB3**: tables go to `resultados/tablas_tesis/`.
    - **NB4**: lexicon and cache checks.
 
