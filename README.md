@@ -1,4 +1,8 @@
-# One-class detection of eating disorders and depression in social media
+# Text-Based Mental Health Assessment with NLP
+
+![illu_intro_NLP_blog-18-1](https://user-images.githubusercontent.com/69726163/235321972-509bf1c8-4b27-43d3-9140-281175f7e0f3.png)
+
+**Can language on social media reveal who is at risk of depression or an eating disorder?** This project detects at-risk users from what they write, in English and Spanish, with a classifier that learns only from examples of people who are at risk. It needs no examples of healthy users, a class too varied to describe well. It also shows which part of the model does the work: the words people use, or the meaning a language model captures. This is research code, not a diagnostic tool.
 
 Code, lexicons and results of my undergraduate thesis at UNAM ENES Morelia:
 
