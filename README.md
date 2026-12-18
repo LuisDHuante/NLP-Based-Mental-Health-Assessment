@@ -1,17 +1,122 @@
-# Text-Based Mental Health Assessment: A NLP-Driven Approach
- 
-![illu_intro_NLP_blog-18-1](https://user-images.githubusercontent.com/69726163/235321972-509bf1c8-4b27-43d3-9140-281175f7e0f3.png)
+# One-class detection of eating disorders and depression in social media
 
-## Description 
+Code, lexicons and results of my undergraduate thesis at UNAM ENES Morelia:
 
-In today's digital age, social media and messaging platforms like Telegram have become a crucial part of our daily lives. However, these platforms can also be a valuable source of information when it comes to identifying individuals who may be at risk for mental health disorders like depression and eating disorders. This project aims to leverage the power of Natural Language Processing (NLP) to identify such individuals by analyzing their language use patterns on Telegram.
+> *Detección de trastornos alimentarios y depresión en redes sociales mediante clasificación de una clase: análisis de los componentes de desempeño*
+> (Detecting eating disorders and depression in social media with one-class classification: an analysis of its performance components)
 
-The project involves collecting and processing a user's message history on Telegram and then applying NLP techniques to detect signs of depression and eating disorders. NLP is a branch of Artificial Intelligence that deals with processing, analyzing, and understanding human language. It has various applications in different fields, including the healthcare industry, where it is used to extract valuable information from medical records, social media posts, and other sources of data. 
+The thesis studies **gSC**, the one-class classifier of Aguilera et al. (2021), on seven English and Spanish corpora. gSC learns only from positive users. It asks which of its two components does the work (the lexicon or the semantic representation), whether that changes with the disorder or the language, how gSC compares with one-class and supervised SVMs, and what its false positives look like at sentence level.
 
-To detect mental health disorders like depression and eating disorders, this project focuses on identifying specific linguistic features that may indicate the presence of these conditions. For instance, research has shown that individuals with depression tend to use more negative language, talk less about social interaction, and use more first-person pronouns like "I" and "me"  [(Tausczik & Pennebaker, 2010)](https://www.researchgate.net/publication/228620644_The_Psychological_Meaning_of_Words_LIWC_and_Computerized_Text_Analysis_Methods). Similarly, individuals with eating disorders tend to use more words related to body image, weight, and food [(Moessner et al., 2018)](https://pubmed.ncbi.nlm.nih.gov/29746710/). To achieve this, we will leverage the HuggingFace library, which provides state-of-the-art tools and models for natural language processing. We will use the library's pre-trained language models and fine-tune them on our dataset to improve their accuracy in identifying individuals at risk. 
+Status: experiments and results are final (December 2026); the written thesis is in progress. Notebook prose and result labels are in Spanish; code is in English.
 
-The goal of this project is to not only detect the presence of these disorders but also to understand the individual's attitude towards them. This is achieved by analyzing their language use patterns and identifying whether they are for or against the disorder. For example, someone who intends to leave the disorder may use more negative language, whereas someone who intends to continue the disorder may use more positive language. By leveraging the power of language analysis and machine learning, we can help identify individuals who may be at risk for depression and eating disorders and provide early interventions that can potentially save lives.
- 
-## Affiliation
+## How gSC works
 
-Universidad Nacional Autónoma de México (UNAM), in its ENES Morelia Campus, as part of its Bs. in Data Science career plan.
+Every user history *d* gets a **mass** from a lexicon of disorder-related terms and an **embedding** from a language model:
+
+- mass(*d*) = (1 + number of lexicon terms in *d*) / (1 + number of words in *d*)
+- strength(*u*, *i*) = mass(*u*) · mass(*i*) / dist(*u*, *i*)², with dist = 1 − cosine similarity
+- *S*<sub>trg</sub>(*u*) = mean strength between a test user *u* and the training positives
+- *S*<sub>ref</sub> = mean strength between pairs of distinct training positives
+- *u* is labelled positive when *S*<sub>trg</sub>(*u*) / *S*<sub>ref</sub> ≥ β (β = 0.5, as in the original paper)
+
+The lexicon joins a hand-curated list (KB) with terms that are frequent in the training positives and rare in general language (DB). Removing the lexicon (constant mass) leaves a semantics-only classifier; removing the semantics (constant distance) leaves a lexicon-only classifier.
+
+## Corpora
+
+| Corpus | Language | Disorder | Protocol | Training positives |
+|---|---|---|---|---|
+| eRisk 2018 T2 (Anx2018) | EN | anorexia | official split | 20 |
+| eRisk 2019 T1 (Anx2019) | EN | anorexia | official split (train = all of eRisk 2018) | 61 |
+| MentalRiskES 2023 (TCA) | ES | eating disorders | 5-fold stratified CV | 63 per fold |
+| MentalRiskES 2023 (Dep) | ES | depression | 5-fold stratified CV | 80 per fold |
+| eRisk 2017 (Dep2017) | EN | depression | official split | 83 |
+| eRisk 2018 T1 (Dep2018) | EN | depression | official split (train = all of eRisk 2017) | 135 |
+| SAD (Spanish Anorexia Dataset, tweets) | ES | anorexia | 5-fold stratified CV | 2166 per fold |
+
+**The data are not in this repository.** They are distributed by their organizers under user agreements that do not allow redistribution: eRisk (CLEF), MentalRiskES (IberLEF 2023) and SAD (López-Úbeda et al., 2019). Request them from their organizers or authors.
+
+Representations: BETO (`dccuchile/bert-base-spanish-wwm-cased`) for Spanish and `bert-base-uncased` for English (mean of the last 4 layers, truncated to 512 tokens). Sentence-level analysis uses `hiiamsid/sentence_similarity_spanish_es` and `sentence-transformers/all-mpnet-base-v2`.
+
+## Main results
+
+AUC with β = 0.5. Spanish AUCs pool the out-of-fold predictions. Brackets: 95 % paired stratified bootstrap interval (2000 resamples); * = the interval excludes 0.
+
+**Components (objectives 3 and 4).** The lexicon is the main component: lexicon-only beats semantics-only significantly in 5 of 7 corpora and is never significantly worse. Adding the semantics helps mainly in depression; in anorexia the lexicon does almost all the work.
+
+| Corpus | Semantics only | Lexicon only | gSC | gSC − lexicon |
+|---|---|---|---|---|
+| MentalRiskES-TCA | 0.655 | 0.863 | 0.885 | +0.022 [−0.016, +0.060] |
+| SAD | 0.521 | 0.901 | 0.874 | −0.027 [−0.032, −0.022] * |
+| MentalRiskES-Dep | 0.705 | 0.703 | 0.807 | +0.105 [+0.047, +0.164] * |
+| eRisk Anx2018 | 0.749 | 0.850 | 0.885 | +0.035 [+0.007, +0.066] * |
+| eRisk Anx2019 | 0.772 | 0.906 | 0.924 | +0.018 [−0.010, +0.042] |
+| eRisk Dep2017 | 0.642 | 0.742 | 0.755 | +0.013 [−0.041, +0.065] |
+| eRisk Dep2018 | 0.670 | 0.729 | 0.771 | +0.041 [+0.008, +0.075] * |
+
+**Reference classifiers (objective 5).** gSC beats the one-class SVM in all 7 corpora (+0.110 to +0.359 AUC, all significant). Against a supervised SVM, which also sees the negatives, gSC matches its AUC and edges its F1 only in the two corpora with the fewest positives; elsewhere the SVM is ahead (significantly in TCA, Dep2017 and SAD). Across corpora, the SVM's advantage grows with the number of training positives (Spearman ρ = −0.75 for AUC, p = 0.05; −0.96 for F1, p < 0.01). With n = 7 corpora that also differ in disorder and language, this is a description, not a causal claim.
+
+| Corpus | Training positives | OCC-SVM | SVM | gSC | gSC − SVM |
+|---|---|---|---|---|---|
+| eRisk Anx2018 | 20 | 0.716 | 0.890 | 0.885 | −0.005 [−0.061, +0.049] |
+| eRisk Anx2019 | 61 | 0.737 | 0.927 | 0.924 | −0.002 [−0.050, +0.046] |
+| MentalRiskES-TCA | 63 | 0.674 | 0.942 | 0.885 | −0.057 [−0.105, −0.011] * |
+| MentalRiskES-Dep | 80 | 0.686 | 0.865 | 0.807 | −0.058 [−0.130, +0.006] |
+| eRisk Dep2017 | 83 | 0.634 | 0.824 | 0.755 | −0.069 [−0.122, −0.019] * |
+| eRisk Dep2018 | 135 | 0.661 | 0.807 | 0.771 | −0.037 [−0.086, +0.014] |
+| SAD | 2166 | 0.515 | 0.991 | 0.874 | −0.117 [−0.126, −0.109] * |
+
+**Errors (objective 6).** Analysed in MentalRiskES-TCA, MentalRiskES-Dep and Anx2018. The highest-scoring false positives are mostly people close to the topic who write about it in the first person without having the disorder: fitness users (TCA), support-group helpers (Spanish depression) and relatives or caregivers (Anx2018). In Anx2018 the dominant error is the false negative: very long histories, where the length normalization of the mass dilutes the signal.
+
+**Comparison with the original paper (objective 1).** The implementation follows the paper's equations. With GloVe and β = 0.5 as in the paper, but our own 94-term lexicon, Anx2018 reaches F1 0.743 against the reported 0.811 (the paper reports the best of a grid of configurations evaluated on the test set). The final BERT pipeline is not a reproduction: BERT sees at most 512 tokens of each history, under 10 % of a typical Anx2018 history. With the same lexicon on Anx2018, BERT gets F1 0.519 against 0.743 for GloVe.
+
+Full per-corpus numbers, including F1 and the trivial baseline, are in `resultados/resultados.json`; `notebooks/NB3_tablas_tesis.ipynb` builds every thesis table from it.
+
+## Repository layout
+
+```
+lib/gsc_lib.py                  gSC, data loaders, lexicon construction, evaluation
+notebooks/
+  NB1_lexicones.ipynb           builds or verifies the frozen lexicons (never overwrites them)
+  NB2_experimentos.ipynb        objectives 3–6 and the SAD learning curve
+  NB3_tablas_tesis.ipynb        thesis tables (CSV + LaTeX rows) from resultados.json
+  NB4_mantenimiento.ipynb       checks lexicons and embedding caches; writes replicacion/
+lexicones/frozen/               the 9 lexicons used in the thesis + manifiesto.json
+resultados/resultados.json      final results (keys objetivo3|…, objetivo5|…, objetivo5_curva|sad, objetivo6|…)
+legacy/2023/                    the 2023 prototype this thesis grew from
+```
+
+## How to reproduce
+
+The notebooks run on Google Colab with Google Drive mounted. Computing the embeddings needs a GPU; once they are cached in `cache/`, the experiments run on CPU.
+
+1. Clone this repository into your Drive, for example as `MyDrive/tesis`, and set `BASE` in the setup cell of each notebook if you use another folder.
+2. Put the corpora under `data/` as listed in the `PATHS` cell of `NB2_experimentos.ipynb`.
+3. Run, in this order:
+   - **NB1**: every lexicon should report "✓ coincide con el congelado". The frozen Spanish `es_*_final` files are reference only (the experiments rebuild the Spanish DB lexicon inside each fold), so a difference there is informative and nothing is overwritten.
+   - **NB2**: with `RECALCULAR = False` it reuses `resultados.json` and finishes in minutes; with `RECALCULAR = True` it recomputes everything (about 1.5 h with cached embeddings). The "reproduce" column compares against the final run. The objective-6 cell always recomputes.
+   - **NB3**: tables go to `resultados/tablas_tesis/`.
+   - **NB4**: lexicon and cache checks.
+
+Embedding caches (`cache/*.npy`) are not included: they are derived from the data. Cache file names do not include the number of documents, so if the loaded data change, move the affected cache out of `cache/` before running.
+
+## Privacy
+
+This repository contains no user text. The objective-6 cell prints real sentences from the corpora and writes them to `resultados/objetivo6_oraciones_<corpus>.csv`. Do not commit those CSVs or notebooks with outputs; `.gitignore` excludes the CSVs.
+
+## Reproducibility notes
+
+Changes from the first draft of the thesis, kept because each one moved the numbers:
+
+- **Spanish lexicons** are now built inside each fold. The first version built the DB lexicon with all positives, including the test fold, which inflated mostly the lexicon-only results.
+- **β is fixed at 0.5**, as in the paper, instead of being chosen on the test set.
+- **The OCC-SVM ν** is chosen by internal 3-fold CV on the training set, not on the test set.
+- **Anx2019 and Dep2018 now use the official training sets.** Anx2019 trains on all of eRisk 2018, with 61 positives; a copy of the data was missing 20 of them. Dep2018 trains on all of eRisk 2017, with 135 positives instead of 83.
+- **NB1 no longer overwrites frozen lexicons.** A rebuilt file with the same name but 7 different words once changed a result by 0.025 AUC.
+
+## Reference
+
+Aguilera, J., Hernández Farías, D. I., Ortega-Mendoza, R. M., & Montes-y-Gómez, M. (2021). Depression and anorexia detection in social media as a one-class classification problem. *Applied Intelligence*, 51(8), 6088–6103.
+
+## License
+
+MIT (see `LICENSE`). The datasets keep their own licenses and are not covered by it.

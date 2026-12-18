@@ -1,0 +1,11 @@
+# Tested on Google Colab (December 2026)
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+nltk
+wordfreq
+torch
+transformers
+sentence-transformers
