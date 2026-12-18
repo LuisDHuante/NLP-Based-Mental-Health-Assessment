@@ -859,12 +859,15 @@
  "objetivo6|mentalriskes_tca": {
   "AUC usuario": 0.885,
   "reproduce": "✓",
+  "TP": 62,
   "FP": 18,
   "FN": 17,
+  "TN": 88,
   "FP sin oraciones": 0,
   "fragmento con término · FP": "78%",
   "fragmento con término · TP": "94%",
   "fragmento ≈dup · FP": "0%",
+  "fragmento ≈dup · TP": "0%",
   "términos compartidos FP–TP": "2 de 10",
   "términos FP": "peso, dieta, gym, grasa, rutina, kilos",
   "términos TP": "peso, ana, vomitar, ayuno, dieta, calorías",
@@ -912,6 +915,14 @@
    "comes": 9,
    "dormir": 8
   },
+  "median_words": {
+   "TP": 371.0,
+   "FN": 563.0
+  },
+  "median_sentences": {
+   "TP": 5.0,
+   "FN": 7.0
+  },
   "sentence_model": "sbert_hiiamsid",
   "beta": 0.5,
   "top_sentences": 3,
@@ -921,12 +932,15 @@
  "objetivo6|mentalriskes_dep": {
   "AUC usuario": 0.807,
   "reproduce": "✓",
+  "TP": 77,
   "FP": 29,
   "FN": 23,
+  "TN": 56,
   "FP sin oraciones": 0,
   "fragmento con término · FP": "66%",
   "fragmento con término · TP": "76%",
   "fragmento ≈dup · FP": "0%",
+  "fragmento ≈dup · TP": "0%",
   "términos compartidos FP–TP": "3 de 10",
   "términos FP": "depresión, sentir, chica, revolviéndose, pienso, ganas",
   "términos TP": "depresión, duele, dormir, llevo, triste, terapia",
@@ -974,6 +988,14 @@
    "llorar": 8,
    "pienso": 7
   },
+  "median_words": {
+   "TP": 326.0,
+   "FN": 360.0
+  },
+  "median_sentences": {
+   "TP": 4.0,
+   "FN": 5.0
+  },
   "sentence_model": "sbert_hiiamsid",
   "beta": 0.5,
   "top_sentences": 3,
@@ -983,12 +1005,15 @@
  "objetivo6|erisk_anx2018": {
   "AUC usuario": 0.885,
   "reproduce": "✓",
+  "TP": 18,
   "FP": 3,
   "FN": 23,
+  "TN": 275,
   "FP sin oraciones": 0,
   "fragmento con término · FP": "67%",
   "fragmento con término · TP": "44%",
   "fragmento ≈dup · FP": "0%",
+  "fragmento ≈dup · TP": "56%",
   "términos compartidos FP–TP": "0 de 10",
   "términos FP": "anorexia, hospitalized, nausea, vomit, diagnosed",
   "términos TP": "anorexic, calories, bmi, struggled, technically, appetite",
@@ -1020,6 +1045,14 @@
    "bipolar": 1,
    "gaining": 1,
    "unhealthy": 1
+  },
+  "median_words": {
+   "TP": 6735.0,
+   "FN": 12412.0
+  },
+  "median_sentences": {
+   "TP": 282.0,
+   "FN": 520.0
   },
   "sentence_model": "sbert_en",
   "beta": 0.5,

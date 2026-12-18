@@ -156,12 +156,12 @@
       "inglés": 150
     },
     "ingles": "positivos del entrenamiento oficial (Anx2019 = todo 2018; Dep2018 = todo 2017)",
-    "espanol": "los objetivos construyen el DB dentro de cada partición (RECIPE_ES en NB2); los es_*_final congelados usan todos los positivos y son solo referencia",
-    "nota": "los términos multipalabra del KB nunca se activan (tokenización por palabras)"
+    "espanol": "los objetivos construyen el DB dentro de cada partición (g.spanish_lexicon en NB2); los es_*_final congelados usan todos los positivos y son solo referencia",
+    "nota": "los términos de varias palabras del KB nunca se activan (la masa cuenta palabras sueltas)"
   },
   "_estado_ultima_verificacion": {
-    "fuente": "lexicones congelados en Drive, 18 dic 2026; los 9 coinciden con los conteos canónicos de NB4",
-    "fecha": "2026-12-18 14:20"
+    "fuente": "lexicones congelados en Drive, 18 dic 2026; los 9 coinciden con los conteos de NB4",
+    "fecha": "2026-12-18 15:15"
   },
   "en_erisk_anx2018_final.txt": {
     "n_terminos": 194,
