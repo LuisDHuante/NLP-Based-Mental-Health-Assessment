@@ -111,12 +111,6 @@ This repository contains no user text. The objective-6 cell prints real sentence
 
 Changes from the first draft of the thesis, kept because each one moved the numbers:
 
-- **Spanish lexicons** are now built inside each fold. The first version built the DB lexicon with all positives, including the test fold, which inflated mostly the lexicon-only results.
-- **β is fixed at 0.5**, as in the paper, instead of being chosen on the test set.
-- **The OCC-SVM ν** is chosen by internal 3-fold CV on the training set, not on the test set.
-- **Anx2019 and Dep2018 now use the official training sets.** Anx2019 trains on all of eRisk 2018, with 61 positives; a copy of the data was missing 20 of them. Dep2018 trains on all of eRisk 2017, with 135 positives instead of 83.
-- **NB1 no longer overwrites frozen lexicons.** A rebuilt file with the same name but 7 different words once changed a result by 0.025 AUC.
-
 ## Reference
 
 Aguilera, J., Hernández Farías, D. I., Ortega-Mendoza, R. M., & Montes-y-Gómez, M. (2021). Depression and anorexia detection in social media as a one-class classification problem. *Applied Intelligence*, 51(8), 6088–6103.
