@@ -11,8 +11,6 @@ Code, lexicons and results of my undergraduate thesis at UNAM ENES Morelia:
 
 The thesis studies **gSC**, the one-class classifier of Aguilera et al. (2021), on seven English and Spanish corpora. gSC learns only from positive users. It asks which of its two components does the work (the lexicon or the semantic representation), whether that changes with the disorder or the language, how gSC compares with one-class and supervised SVMs, and what its false positives look like at sentence level.
 
-Status: experiments and results are final (December 2026); the written thesis is in progress. Notebook prose and result labels are in Spanish; code is in English.
-
 ## How gSC works
 
 Every user history *d* gets a **mass** from a lexicon of disorder-related terms and an **embedding** from a language model:
