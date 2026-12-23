@@ -107,10 +107,6 @@ Embedding caches (`cache/*.npy`) are not included: they are derived from the dat
 
 This repository contains no user text. The objective-6 cell prints real sentences from the corpora and writes them to `resultados/objetivo6_oraciones_<corpus>.csv`. Do not commit those CSVs or notebooks with outputs; `.gitignore` excludes the CSVs.
 
-## Reproducibility notes
-
-Changes from the first draft of the thesis, kept because each one moved the numbers:
-
 ## Reference
 
 Aguilera, J., Hernández Farías, D. I., Ortega-Mendoza, R. M., & Montes-y-Gómez, M. (2021). Depression and anorexia detection in social media as a one-class classification problem. *Applied Intelligence*, 51(8), 6088–6103.
